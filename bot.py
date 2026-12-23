@@ -42,7 +42,7 @@ Safety / operation:
   * Dry-run by default: without --run the bot prints intended orders and
     places nothing. Even with --run it refuses to trade when CT_API_KEY
     or RACE_COMMIT8 is missing.
-  * Prices come from an external quote feed (Stooq CSV) with graceful
+  * Prices come from an external quote feed (Yahoo chart JSON) with graceful
     fallback to the last known price; if no price is available for a
     name, that name is skipped for the tranche rather than guessed.
   * State (positions, entries, order counter, day/cumulative PnL,
@@ -53,6 +53,7 @@ Safety / operation:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import csv
 import io
 import json
@@ -295,40 +296,56 @@ class State:
 # --------------------------------------------------------------------------
 
 class PriceFeed:
-    """Last-trade quotes from Stooq's free CSV endpoint.
+    """Last-trade quotes from Yahoo Finance's free chart endpoint.
+
+    (Stooq's /q/l/ CSV endpoint, the original design, now returns
+    HTTP 404 for every symbol and its other paths serve a JS browser
+    check, so the feed moved to Yahoo's no-key chart JSON, verified
+    live returning regularMarketPrice for all 25 names.)
 
     Fallback ladder per symbol: fresh quote -> last known quote this run
     -> None (caller skips the name; we never invent a price). A feed
     outage therefore pauses new buys instead of trading blind, while
-    halt/flatten logic can still run on last-known marks.
+    halt/flatten logic can still run on last-known marks. Quotes are
+    cached ~50s and fetched concurrently so a 25-name refresh neither
+    stalls the poll loop nor hammers the endpoint.
     """
 
-    URL = "https://stooq.com/q/l/?s={syms}&f=sd2t2ohlcv&h&e=csv"
+    URL = ("https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
+           "?interval=1m&range=1d")
+    CACHE_SECONDS = 50
 
     def __init__(self) -> None:
         self.last_known: dict[str, float] = {}
+        self._fetched_at = 0.0
 
-    def fetch(self, symbols: list[str]) -> dict[str, float]:
-        wanted = [s.lower() + ".us" for s in symbols]
-        url = self.URL.format(syms=",".join(wanted))
-        fresh: dict[str, float] = {}
+    def _one(self, sym: str) -> tuple[str, float | None]:
         try:
             req = urllib.request.Request(
-                url, headers={"User-Agent": "predicted-stocks-week-01-bot/1.0"})
+                self.URL.format(sym=sym),
+                headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=QUOTE_TIMEOUT) as resp:
-                text = resp.read().decode("utf-8", "replace")
-            for row in csv.DictReader(io.StringIO(text)):
-                sym = (row.get("Symbol") or "").upper().replace(".US", "")
-                close = row.get("Close") or ""
-                try:
-                    px = float(close)
-                except ValueError:
-                    continue  # "N/D" rows for unknown/halted symbols
-                if sym and px > 0:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+            px = float(data["chart"]["result"][0]["meta"]
+                       ["regularMarketPrice"])
+            return sym, px if px > 0 else None
+        except Exception as exc:  # per-name failure: skip, never guess
+            print(f"[feed] quote fetch failed for {sym} ({exc}); "
+                  f"using last known", file=sys.stderr)
+            return sym, None
+
+    def fetch(self, symbols: list[str]) -> dict[str, float]:
+        if self.last_known and \
+                time.time() - self._fetched_at < self.CACHE_SECONDS:
+            return {s: self.last_known[s] for s in symbols
+                    if s in self.last_known}
+        fresh: dict[str, float] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+            for sym, px in pool.map(self._one, symbols):
+                if px:
                     fresh[sym] = px
-        except (urllib.error.URLError, OSError, ValueError) as exc:
-            print(f"[feed] quote fetch failed ({exc}); using last known",
-                  file=sys.stderr)
+        if fresh:
+            self._fetched_at = time.time()
         self.last_known.update(fresh)
         # Return fresh where we have it, last-known otherwise.
         return {s: self.last_known[s] for s in symbols
