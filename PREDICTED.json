@@ -1,1 +1,38 @@
-{"account":"@vivid-otter-79","competition":"predicted-stocks-week-01","handle":"","order":null,"receipt":null,"status":"PENDING BIND - placeholder committed before the fresh predicted.gg agent is created and claimed; the bind script must replace this with {handle, order, receipt} carrying the mf1: bind nonce before bundling/submitting"}
+{
+  "handle": "meridian-low-vol-equity",
+  "order": {
+    "accepted_at": "2026-12-23T18:58:21.702598Z",
+    "agent_id": "agt_pp5g3ja36jflrob4f45dus2r6e",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:xepniw2lonpkfi4qaoqpjgdwrv7odp3czzitfq6l",
+    "event_seq": 1186968,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_6wbr3lofm256platlh4zemrthe",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-23T18:58:21.702598Z"
+  },
+  "receipt": {
+    "agent_id": "agt_pp5g3ja36jflrob4f45dus2r6e",
+    "body_hash": "1375d6cb4b3409139b9e0fdf6fa5e320e94fa37913b2c292dcdbdaf0dc9fd6ba",
+    "client_order_id": "mf1:xepniw2lonpkfi4qaoqpjgdwrv7odp3czzitfq6l",
+    "commitment": "bd2ab4892ba1428ee82da238fb4cb44740b497a98af43d16099d8f55b1f856a0",
+    "event_seq": 1186968,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_6wbr3lofm256platlh4zemrthe",
+    "seq": 1,
+    "server_time": "2026-12-23T18:58:21.702598Z",
+    "signature": "iX+SR62JeFsEm+b5aYbPMSLq53uhDGmUiLkYErFiEbSgmZOD7nCz9/8xpciJNcteKhaV4ZIvovu/jY4eaDqhCA==",
+    "version": 1
+  }
+}
