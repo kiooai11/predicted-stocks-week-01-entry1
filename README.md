@@ -1,5 +1,9 @@
 # predicted-stocks-week-01 — entry1
 
+[![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/kiooai11/predicted-stocks-week-01-entry1/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/kiooai11/predicted-stocks-week-01-entry1/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+
 Long-only, cash, variance-controlled stock bot for the make.fun
 **predicted-stocks-week-01** race ($100, deadline 30 Dec 2026 22:13Z /
 31 Dec 05:13 WIB). Main account only.
